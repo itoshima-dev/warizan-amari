@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>魔法のわりざん おすそわけパーク</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap');
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --stock: #A8E6CF; /* ストック用の優しい緑 */
+            --bg: #F0F7FF;
+            --text: #2D3436;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#d1e5ff 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom) 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 0 40px 0;
+        }
+
+        /* ヘッダー */
+        .header {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin: 0;
+            filter: drop-shadow(2px 2px 0px white);
+        }
+
+        /* 数値設定セクション */
+        .settings-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            border: 4px solid #FFF;
+        }
+
+        .counter-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .counter-label {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .count-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--secondary);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #3ba39c;
+            transition: all 0.1s;
+        }
+
+        .count-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3ba39c;
+        }
+
+        .count-btn:disabled {
+            background: #dfe6e9;
+            box-shadow: 0 4px 0 #b2bec3;
+        }
+
+        .count-display {
+            font-size: 1.8rem;
+            min-width: 50px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* メインステージ */
+        .stage {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 15px;
+            min-height: 400px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 4px solid #FFF;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bubble {
+            background: var(--accent);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 15px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #e5cf62;
+        }
+
+        /* かごエリア */
+        .basket {
+            background: #fff9ed;
+            border-radius: 20px;
+            padding: 10px;
+            min-height: 110px;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            border: 3px dashed #fab1a0;
+            margin-bottom: 20px;
+        }
+
+        .apple {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 動物エリア */
+        .friends-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .friend-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 75px;
+            transition: transform 0.3s;
+        }
+
+        .avatar-wrap {
+            font-size: 2.5rem;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 4px 5px rgba(0,0,0,0.1));
+        }
+
+        .plate {
+            width: 100%;
+            min-height: 95px;
+            background: #F1F2F6;
+            border-radius: 15px;
+            border: 3px solid #dfe6e9;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding: 5px;
+            gap: -5px;
+            position: relative;
+        }
+
+        .plate.active {
+            background: #E3FAFC;
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* おたすけボックスエリア (あまり) */
+        .stock-overlay {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .stock-bubble {
+            background: var(--stock);
+            color: #2D3436;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            position: relative;
+            font-weight: bold;
+            box-shadow: 0 3px 0 #8ad2b6;
+        }
+
+        .stock-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid var(--stock);
+        }
+
+        .stock-chest {
+            width: 70px;
+            min-height: 50px;
+            background: #FFF;
+            border: 4px solid var(--stock);
+            border-radius: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 5px;
+            position: relative;
+        }
+
+        .stock-icon {
+            font-size: 2rem;
+            margin-top: -10px;
+        }
+
+        /* 式カード */
+        .formula-card {
+            background: linear-gradient(135deg, var(--primary), #ff8e8e);
+            color: white;
+            border-radius: 25px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 0 #d63031;
+        }
+
+        .formula-main {
+            font-size: 2.8rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .formula-desc {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        /* メインボタン */
+        .main-btn {
+            background: #55efc4;
+            color: #00b894;
+            border: none;
+            border-radius: 50px;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #00b894;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .main-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #00b894;
+        }
+
+        .main-btn:disabled {
+            background: #dfe6e9;
+            color: #b2bec3;
+            box-shadow: 0 8px 0 #b2bec3;
+        }
+
+        .reset-link {
+            text-align: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* パーティクル */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🍎 おすそわけパーク 🍎</h1>
+        </div>
+
+        <!-- 数を選ぼう -->
+        <div class="settings-card" id="settingsArea">
+            <div class="counter-group">
+                <span class="counter-label">🍎 リンゴの数</span>
+                <div class="counter-controls">
+                    <button class="count-btn" onclick="changeCount('apple', -1)">-</button>
+                    <span class="count-display" id="appleCountDisplay">12</span>
+                    <button class="count-btn" onclick="changeCount('apple', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-group">
+                <span class="counter-label">🐱 どうぶつの数</span>
+                <div class="counter-controls">
+                    <button class="count-btn" onclick="changeCount('friend', -1)">-</button>
+                    <span class="count-display" id="friendCountDisplay">3</span>
+                    <button class="count-btn" onclick="changeCount('friend', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- プレイステージ -->
+        <div class="stage">
+            <div class="status-bubble" id="statusMsg">設定をきめて スタート！</div>
+            
+            <div class="basket" id="basket"></div>
+
+            <div class="friends-grid" id="friendsGrid"></div>
+
+            <div class="stock-overlay" id="stockOverlay">
+                <div class="stock-bubble" id="stockSpeak">つぎに とっておこう！</div>
+                <div class="stock-icon">🧺</div>
+                <div class="stock-chest" id="stockPlate"></div>
+            </div>
+        </div>
+
+        <!-- 式 -->
+        <div class="formula-card">
+            <div class="formula-main" id="formulaMain">12 ÷ 3 = ?</div>
+            <div class="formula-desc" id="formulaSub">（ぜんぶ ÷ どうぶつ = 1人ぶん）</div>
+        </div>
+
+        <!-- アクション -->
+        <button class="main-btn" id="startBtn">
+            <span>🚀</span> おすそわけ スタート！
+        </button>
+        <div class="reset-link" onclick="resetGame()">はじめから やりなおす</div>
+    </div>
+
+    <script>
+        // --- サウンドエンジン (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'tap') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(); osc.stop(now + 0.1);
+            } else if (type === 'move') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(); osc.stop(now + 0.3);
+            } else if (type === 'finish') {
+                [440, 554, 659].forEach((f, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sine'; o.connect(g); g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(f, now + i*0.1);
+                    g.gain.setValueAtTime(0.1, now + i*0.1);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i*0.1 + 0.5);
+                    o.start(now + i*0.1); o.stop(now + i*0.1 + 0.5);
+                });
+            } else if (type === 'stock') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(500, now + 0.2);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(); osc.stop(now + 0.2);
+            }
+        }
+
+        // --- ゲームロジック ---
+        let apples = 12;
+        let friends = 3;
+        const animals = ['🐰', '🐱', '🐼', '🦊', '🐻', '🦁', '🐸', '🐹', '🐨', '🐙'];
+        let isPlaying = false;
+
+        function changeCount(type, delta) {
+            if (isPlaying) return;
+            if (type === 'apple') {
+                apples = Math.max(1, Math.min(50, apples + delta));
+                document.getElementById('appleCountDisplay').innerText = apples;
+            } else {
+                friends = Math.max(2, Math.min(10, friends + delta));
+                document.getElementById('friendCountDisplay').innerText = friends;
+            }
+            playSound('tap');
+            renderInitial();
+        }
+
+        function renderInitial() {
+            const basket = document.getElementById('basket');
+            const grid = document.getElementById('friendsGrid');
+            basket.innerHTML = '';
+            grid.innerHTML = '';
+            document.getElementById('stockOverlay').style.display = 'none';
+            document.getElementById('stockPlate').innerHTML = '';
+            document.getElementById('statusMsg').innerText = '設定をきめて スタート！';
+            document.getElementById('formulaMain').innerText = `${apples} ÷ ${friends} = ?`;
+
+            // リンゴ
+            for (let i = 0; i < apples; i++) {
+                const div = document.createElement('div');
+                div.className = 'apple';
+                div.innerText = '🍎';
+                basket.appendChild(div);
+            }
+
+            // 動物
+            for (let i = 0; i < friends; i++) {
+                const unit = document.createElement('div');
+                unit.className = 'friend-unit';
+                unit.innerHTML = `
+                    <div class="avatar-wrap">${animals[i % animals.length]}</div>
+                    <div class="plate" id="plate-${i}"></div>
+                `;
+                grid.appendChild(unit);
+            }
+        }
+
+        async function startDistribution() {
+            if (isPlaying) return;
+            isPlaying = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('settingsArea').style.opacity = '0.5';
+            document.getElementById('settingsArea').style.pointerEvents = 'none';
+
+            const basket = document.getElementById('basket');
+            const appleNodes = Array.from(basket.children);
+            const plates = Array.from(document.querySelectorAll('.plate'));
+            
+            const quotient = Math.floor(apples / friends);
+            const remainder = apples % friends;
+
+            // 1. 公平に配る
+            for (let cycle = 0; cycle < quotient; cycle++) {
+                for (let f = 0; f < friends; f++) {
+                    const apple = appleNodes.pop();
+                    const targetPlate = plates[f];
+                    document.getElementById('statusMsg').innerText = `${f+1}番目の子に どうぞ！`;
+                    
+                    targetPlate.classList.add('active');
+                    playSound('move');
+                    await moveElement(apple, targetPlate);
+                    
+                    // 跳ねるアニメ
+                    targetPlate.parentElement.style.transform = 'translateY(-10px)';
+                    setTimeout(() => targetPlate.parentElement.style.transform = 'translateY(0)', 150);
+                    
+                    targetPlate.classList.remove('active');
+                    await sleep(200);
+                }
+            }
+
+            // 2. あまり
+            if (remainder > 0) {
+                document.getElementById('statusMsg').innerText = `おっと！ おなじ数に わけられないよ…`;
+                await sleep(800);
+                
+                document.getElementById('stockOverlay').style.display = 'flex';
+                playSound('stock');
+                await sleep(500);
+
+                for (let i = 0; i < remainder; i++) {
+                    const apple = appleNodes.pop();
+                    const stockPlate = document.getElementById('stockPlate');
+                    playSound('move');
+                    await moveElement(apple, stockPlate);
+                    await sleep(200);
+                }
+                document.getElementById('statusMsg').innerText = `あまった分は みんなのために とっておこう！`;
+            }
+
+            // 3. 完了
+            document.getElementById('statusMsg').innerText = 'おすそわけ 完了！すごーい！✨';
+            const formulaText = `${apples} ÷ ${friends} = ${quotient}` + (remainder > 0 ? ` あまり ${remainder}` : '');
+            document.getElementById('formulaMain').innerText = formulaText;
+            
+            playSound('finish');
+            launchConfetti();
+            
+            isPlaying = false;
+        }
+
+        function moveElement(el, target) {
+            return new Promise(resolve => {
+                const start = el.getBoundingClientRect();
+                target.appendChild(el);
+                el.style.fontSize = "1.1rem"; // プレート内では少し小さく
+                const end = el.getBoundingClientRect();
+
+                const dx = start.left - end.left;
+                const dy = start.top - end.top;
+
+                el.style.transition = 'none';
+                el.style.transform = `translate(${dx}px, ${dy}px)`;
+                el.offsetHeight; // reflow
+
+                el.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                el.style.transform = 'translate(0, 0)';
+
+                setTimeout(resolve, 500);
+            });
+        }
+
+        function launchConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = ['✨', '🎈', '🍬', '🌸', '🌟'][Math.floor(Math.random() * 5)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = '100vh';
+                p.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                document.body.appendChild(p);
+
+                p.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(-110vh) rotate(${Math.random() * 1000}deg)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 2000,
+                    easing: 'ease-out'
+                }).onfinish = () => p.remove();
+            }
+        }
+
+        function resetGame() {
+            if (isPlaying) return;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('settingsArea').style.opacity = '1';
+            document.getElementById('settingsArea').style.pointerEvents = 'auto';
+            renderInitial();
+        }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        document.getElementById('startBtn').addEventListener('click', startDistribution);
+        
+        // 初回実行
+        window.onload = () => {
+            renderInitial();
+            document.body.addEventListener('touchstart', () => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
